@@ -37,6 +37,19 @@ units:
     name: Redirect Handling
     type: component
     description: Post-login redirect orchestration back to the originating application.
+  - id: claude-skills
+    name: Claude Code Skills
+    type: skill-index
+    description: |
+      33 topic-specific Claude Code skills under .claude/skills/, covering
+      ApplicationMode/AppConfig config loading, CSRF/cookie mechanics, the
+      coexisting legacy-vs-generic OAuth/OIDC login paths, Hazelcast
+      clustering, Jersey 1/2 coexistence, scripts/sync_upstream.sh's
+      fork-merge behavior, build/packaging, and more — plus the pre-existing
+      whydah-frontend-development skill. This unit is a pointer, not a
+      content-hashed index of record: read the directory for the current,
+      authoritative list rather than trusting the count above to stay exact.
+    path: .claude/skills/
 
 # Serving Endpoint Binding (KCP SPEC v0.26 §3.12): authoritative manifest URL
 # and authorized MCP representative. Ignored by pre-0.26 verifiers.
