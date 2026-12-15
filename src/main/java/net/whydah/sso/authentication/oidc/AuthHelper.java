@@ -112,10 +112,7 @@ public class AuthHelper implements Provider {
 		//this.clientAuth = new ClientSecretBasic(this.providerAppId, this.providerAppSecret);
 		this.clientAuth = new ClientSecretPost(this.providerAppId, this.providerAppSecret);
 
-		JWSAlgorithm alg = JWSAlgorithm.RS256;
-		if (!this.providerMetadata.getIDTokenJWSAlgs().contains(alg)) {
-			alg = this.providerMetadata.getAuthorizationJWSAlgs().get(0);
-		}
+		JWSAlgorithm alg = selectIDTokenJWSAlgorithm(this.providerMetadata.getIDTokenJWSAlgs());
 
 
 		//Slightly unsure about what validator to use, there is also one for HMAC with the client secret. Could be a bool?
@@ -124,6 +121,31 @@ public class AuthHelper implements Provider {
 		} else {
 			this.validator = new IDTokenValidator(this.providerMetadata.getIssuer(), this.providerAppId, alg, this.providerMetadata.getJWKSetURI().toURL());
 		}
+	}
+
+
+	/**
+	 * Picks the algorithm used to verify ID token signatures, choosing only among the
+	 * algorithms the provider advertises for ID tokens (id_token_signing_alg_values_supported).
+	 * RS256 is preferred; otherwise the first asymmetric (RSA, EC or EdDSA) algorithm is used.
+	 * "none" and HMAC (HS*) are never accepted: the validator would key an HMAC with the
+	 * client secret, which is not a secret for a public client, so such tokens are forgeable.
+	 *
+	 * @throws GeneralException if the provider advertises no acceptable algorithm
+	 */
+	static JWSAlgorithm selectIDTokenJWSAlgorithm(List<JWSAlgorithm> advertised) throws GeneralException {
+		if (advertised == null || advertised.isEmpty()) {
+			throw new GeneralException("OIDC provider metadata advertises no ID token signing algorithms (id_token_signing_alg_values_supported)");
+		}
+		if (advertised.contains(JWSAlgorithm.RS256)) {
+			return JWSAlgorithm.RS256;
+		}
+		for (JWSAlgorithm candidate : advertised) {
+			if (candidate != null && JWSAlgorithm.Family.SIGNATURE.contains(candidate)) {
+				return candidate;
+			}
+		}
+		throw new GeneralException("OIDC provider advertises no acceptable asymmetric ID token signing algorithm (RS*, PS*, ES*, EdDSA); advertised: " + advertised);
 	}
 
 
