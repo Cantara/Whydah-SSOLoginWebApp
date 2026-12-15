@@ -72,11 +72,15 @@ public class ServerRunner {
 //			.buildAndSetStaticSingleton();
 //		}
 
+		// TLS certificate checks stay ON unless the installation explicitly sets sslverification=disabled.
+		if ("disabled".equalsIgnoreCase(AppConfig.readProperties().getProperty("sslverification", "").trim())) {
+			log.warn("sslverification=disabled: TLS certificate and hostname checks are OFF for this JVM");
+			SSLTool.disableCertificateValidation();
+		}
 		ServerRunner serverRunner = new ServerRunner();
 		serverRunner.start();
 		printConfiguration(AppConfig.readProperties());
 		serverRunner.join();
-		SSLTool.disableCertificateValidation();
 //		WhydahServiceClient tc = new WhydahServiceClient();
 		log.info("SSOLoginWebApp started OK. Version = {},IAM_MODE = {}, url: http://localhost:{}{}/login",
 				version, ApplicationMode.getApplicationMode(), String.valueOf(PORT_NO), CONTEXT);
