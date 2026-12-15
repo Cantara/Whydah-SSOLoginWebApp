@@ -41,7 +41,6 @@ import net.whydah.sso.extensions.crmcustomer.types.PhoneNumber;
 import net.whydah.sso.user.helpers.UserTokenXpathHelper;
 import net.whydah.sso.user.mappers.UserTokenMapper;
 import net.whydah.sso.user.types.UserToken;
-import net.whydah.sso.util.SSLTool;
 
 
 public class CRMHelper {
@@ -64,7 +63,6 @@ public class CRMHelper {
 
 		if (userToken.getPersonRef().length() > 2) {
 			try {
-				SSLTool.disableCertificateValidation();
 
                 String crmCustomerJson = new CommandGetCRMCustomer(crmServiceUri, serviceClient.getMyAppTokenID(), userToken.getUserTokenId(), userToken.getPersonRef()).execute();
                 log.info("userHasManyAddresses - Got CRMrecord for user:{} - used personRef={}, appTokenID:{}, userTokenXml:{}", crmCustomerJson, userToken.getPersonRef(), serviceClient.getMyAppTokenID(), userTokenXml);
@@ -139,7 +137,6 @@ public class CRMHelper {
 			if (userToken != null) {
 				if (userToken.getPersonRef().length() > 0) {
 					try {
-						SSLTool.disableCertificateValidation();
 
 						CommandGetCRMCustomer cmd= new CommandGetCRMCustomer(crmServiceUri, serviceClient.getMyAppTokenID(), userToken.getUserTokenId(), userToken.getPersonRef());
 						String crmCustomerJson = cmd.execute();
@@ -222,7 +219,6 @@ public class CRMHelper {
 		String returnedPersonRef = null;
 		if (userToken.getPersonRef().length() > 0) {
 			
-				SSLTool.disableCertificateValidation();
 				CommandCreateCRMCustomer cmd = new CommandCreateCRMCustomer(crmServiceUri, serviceClient.getMyAppTokenID(), userToken.getUserTokenId(), userToken.getPersonRef(), customerjs);
 				returnedPersonRef = cmd.execute();
 				if(returnedPersonRef!=null) {
@@ -267,7 +263,6 @@ public class CRMHelper {
 
 		if (userToken.getPersonRef().length() > 0) {
 
-			SSLTool.disableCertificateValidation();
 			CommandUpdateCRMCustomer cmd;
 			cmd = new CommandUpdateCRMCustomer(crmServiceUri, serviceClient.getMyAppTokenID(), userToken.getUserTokenId(), userToken.getPersonRef(), updateJson);
 			String resultOfUpdate = cmd.execute();
@@ -294,7 +289,6 @@ public class CRMHelper {
 
 		if (userToken.getPersonRef().length() > 2) {
 			try {
-				SSLTool.disableCertificateValidation();
                 Boolean pinSent = new CommandSendPhoneVerificationPin(crmServiceUri, serviceClient.getMyAppTokenXml(), userToken.getUserTokenId(), userToken.getPersonRef(), phoneNo).execute();
                 log.info("SendPhoneVerificationPin - used personRef={}, appTokenID:{}, , userTokenXml:{}", userToken.getPersonRef(), serviceClient.getMyAppTokenID(), userTokenXml);
 				return pinSent;		
@@ -312,7 +306,6 @@ public class CRMHelper {
 
 		if (userToken.getPersonRef().length() > 2) {
 			try {
-				SSLTool.disableCertificateValidation();
                 Boolean pinSent = new CommandVerifyPhoneByPin(crmServiceUri, serviceClient.getMyAppTokenXml(), userToken.getUserTokenId(), userToken.getPersonRef(), phoneNo, pin).execute();
                 log.info("SendPhoneVerificationPin - used personRef={}, appTokenID:{}, userTokenXml:{},pin:{},phone:{}", userToken.getPersonRef(), serviceClient.getMyAppTokenID(), userTokenXml, pin, phoneNo);
 				return pinSent;		
@@ -346,7 +339,6 @@ public class CRMHelper {
 
 		if (userToken.getPersonRef().length() > 2) {
 			try {
-				SSLTool.disableCertificateValidation();
 
 				String ticket = UUID.randomUUID().toString();
 
@@ -368,7 +360,6 @@ public class CRMHelper {
 		
 		if (userToken.getPersonRef().length() > 2) {
 			try {
-				SSLTool.disableCertificateValidation();
                 Boolean tokenVerified = new CommandVerifyEmailByToken(crmServiceUri, serviceClient.getMyAppTokenXml(), userToken.getUserTokenId(), userToken.getPersonRef(), email, token).execute();
                 log.info("sendEmailVerificiationToken - used personRef={}, appTokenID:{}, userTokenXml:{},email:{}", userToken.getPersonRef(), serviceClient.getMyAppTokenID(), userTokenXml, email);
 				return tokenVerified;		
