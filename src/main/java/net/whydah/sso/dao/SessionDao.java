@@ -442,6 +442,14 @@ public enum SessionDao {
 
 
 	///  Block side-channel attacks - looks correct bud does not clear the detectify "alert"
+	/** Where app admins manage their apps' people (Whydah-AppAdminWebApp), from appadmin.url; null when not set up here. */
+	public String getAppAdminUrl() {
+		String u = properties == null ? null : properties.getProperty("appadmin.url");
+		if (u == null || u.trim().isEmpty()) return null;
+		u = u.trim();
+		return u.startsWith("https://") || u.startsWith("/") ? u : null;
+	}
+
 	public void setCSP(HttpServletResponse response) {
 		response.addHeader("Content-Security-Policy", "frame-ancestors 'none'");
 		response.addHeader("Content-Security-Policy-Report-Only", "default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'; style-src 'self' https://fonts.googleapis.com 'unsafe-inline' data:; img-src 'self' data: https://*.quadim.ai https://*.cantara.no https://raw.githubusercontent.com 'unsafe-inline' 'unsafe-eval'; media-src 'none'; frame-src 'none'; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; report-uri REDACTED");
