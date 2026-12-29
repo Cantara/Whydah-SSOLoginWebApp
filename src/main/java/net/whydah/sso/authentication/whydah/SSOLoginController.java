@@ -192,7 +192,9 @@ public class SSOLoginController {
 			HttpServletResponse response, String userTokenXml) {
 		UserToken loginUserToken = UserTokenMapper.fromUserTokenXml(userTokenXml);
 		Integer tokenRemainingLifetimeSeconds = SessionDao.instance.getServiceClient().calculateTokenRemainingLifetimeInSeconds(userTokenXml);
-		CookieManager.createAndSetUserTokenCookie(loginUserToken.getUserTokenId(), tokenRemainingLifetimeSeconds * 1000, request, response);
+		// already signed in: refresh the cookie, keeping the "keep me signed in" choice made at sign-in.
+		// (The lifetime is in seconds; this used to multiply it by 1000.)
+		CookieManager.updateUserTokenCookie(loginUserToken.getUserTokenId(), tokenRemainingLifetimeSeconds, request, response);
 		return loginUserToken;
 	}
 
@@ -353,7 +355,8 @@ public class SSOLoginController {
 
 			String userTokenId = UserTokenXpathHelper.getUserTokenId(userTokenXml);
 			Integer tokenRemainingLifetimeSeconds = WhydahServiceClient.calculateTokenRemainingLifetimeInSeconds(userTokenXml);
-			CookieManager.createAndSetUserTokenCookie(userTokenId, tokenRemainingLifetimeSeconds, request, response);
+			CookieManager.createAndSetUserTokenCookie(userTokenId, tokenRemainingLifetimeSeconds,
+					CookieManager.isRememberMeRequested(request), request, response);
 
 			// ticket on redirect
 			if (redirectURI.toLowerCase().contains(ConstantValue.USERTICKET)) {

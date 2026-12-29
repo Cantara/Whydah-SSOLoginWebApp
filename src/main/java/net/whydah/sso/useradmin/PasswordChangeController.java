@@ -190,7 +190,8 @@ public class PasswordChangeController {
         //attach to browser's cookie
 		String userTokenId = UserTokenXpathHelper.getUserTokenId(userTokenXml);
         Integer tokenRemainingLifetimeSeconds = WhydahServiceClient.calculateTokenRemainingLifetimeInSeconds(userTokenXml);
-        CookieManager.createAndSetUserTokenCookie(userTokenId, tokenRemainingLifetimeSeconds, request, response);
+        // signed in by the password change, not by the sign-in form: no "keep me signed in" choice was made
+        CookieManager.createAndSetUserTokenCookie(userTokenId, tokenRemainingLifetimeSeconds, false, request, response);
 		
 		if(redirectURI!=null && !redirectURI.equals("welcome")) {			
 			if (userTokenXml != null) {
