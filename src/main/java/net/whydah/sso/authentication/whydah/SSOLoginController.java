@@ -262,7 +262,9 @@ public class SSOLoginController {
 				model.addAttribute(ConstantValue.PHONE_NUMBER, UserTokenXpathHelper.getPhoneNumber(userTokenXml));
 				model.addAttribute(ConstantValue.EMAIL, UserTokenXpathHelper.getEmail(userTokenXml));
 				model.addAttribute(ConstantValue.SECURITY_LEVEL, UserTokenXpathHelper.getSecurityLevel(userTokenXml));
+				model.addAttribute(ConstantValue.DEFCON, SessionDao.instance.getServiceClient().getWAS().getDefcon());
 				model.addAttribute(ConstantValue.PERSON_REF, UserTokenXpathHelper.getPersonref(userTokenXml));
+				if (SessionDao.instance.getAppAdminUrl() != null) model.addAttribute("appAdminUrl", SessionDao.instance.getAppAdminUrl());
 				//SessionDao.instance.getReportServiceHelper().addUserActivities(model, userTokenXml);
 				return ConstantValue.DEFAULT_REDIRECT;
 			} }catch (Exception ex) {
@@ -338,6 +340,7 @@ public class SSOLoginController {
 				model.addAttribute(ConstantValue.EMAIL, UserTokenXpathHelper.getEmail(userTokenXml));
 				model.addAttribute(ConstantValue.DEFCON, SessionDao.instance.getServiceClient().getWAS().getDefcon());
 				model.addAttribute(ConstantValue.PERSON_REF, UserTokenXpathHelper.getPersonref(userTokenXml));
+				if (SessionDao.instance.getAppAdminUrl() != null) model.addAttribute("appAdminUrl", SessionDao.instance.getAppAdminUrl());
 				SessionDao.instance.getCRMHelper().getCrmdata_AddToModel(model, userTokenXml);
 				//SessionDao.instance.getReportServiceHelper().addUserActivities(model, userTokenXml);
 				return "welcome";

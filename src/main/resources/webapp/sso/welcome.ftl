@@ -1,140 +1,189 @@
+<#-- Whydah SSO portal: the apps the signed-in person has roles in (from their user token), and their account.
+     Same layout as the Elprint portal. Apps tagged HIDDEN are not listed. When appadmin.url is set, apps the
+     person administers (UserAdmin role, or every app for a Whydah superadmin) get a "Manage people" link to
+     Whydah-AppAdminWebApp. Nothing from the token is inserted as HTML. -->
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Whydah</title>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
-    <link rel="stylesheet" href="css/whydah.css?20141216" type="text/css"/>
-    <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <title>Whydah · Your apps</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/portal.css?v=1"/>
     <link rel="icon" href="images/favicon.ico" type="image/x-icon"/>
-    <script src="js/jquery-1.11.1.min.js"></script>
 </head>
 <body>
-
-    <div id="page-content">
-
-        <div id="logo">
-            <img src="${logoURL}" alt="Site logo"/>
-            <h2>Welcome ${realname!"Whydah user"}</h2>
+<header class="topbar">
+    <div class="topbar-inner">
+        <img class="logo" src="${(logoURL!"images/whydah-logo-wide.png")?html}" alt="Whydah"/>
+        <nav class="tabs-nav" aria-label="Sections">
+            <a class="nav-item" href="#apps" data-view="apps">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                <span>Apps</span></a>
+            <a class="nav-item" href="#account" data-view="account">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5" stroke-linecap="round"/></svg>
+                <span>Account</span></a>
+        </nav>
+        <div class="who">
+            <span class="name">Signed in as <strong id="who-name">${(realname!"")?html}</strong></span>
+            <a class="btn btn-ghost" href="logout">Sign out</a>
         </div>
-
-        <div class="wide-box">
-            <h3>Your roles</h3>
-            <table id="roles">
-                <thead>
-                    <tr>
-                        <th>Application</th>
-                        <th>Organization</th>
-                        <th>Role</th>
-                        <th>Value</th>
-                    </tr>
-                </thead>
-                <tbody>
-
-                </tbody>
-            </table>
-            <br/>
-            <br/>
-            <br/>
-
-            <h3>Your profile</h3>
-            <table id="profile">
-                 <tr>
-                      <td> <strong>Name:</strong> </td>
-                      <td> ${realname!"Whydah username"} </td>
-                 <tr/>
-                 <tr>
-                      <td> <strong>Mobile Phone:</strong> </td>
-                      <td> ${phonenumber!"Whydah cellPhone"} </td>
-                 <tr/>
-                 <tr>
-                      <td> <strong>Email:</strong> </td>
-                      <td> ${email!"Whydah email"} </td>
-                 <tr/>
-                 <tr/>
-                  <tr>
-                       <td> <strong>CRM Customer data:</strong> </td>
-                       <td> ${CRMcustomer!"No referenced customer found or no Whydah CRMService configured"}   <br/><br/>
-                            <a href="crmdata" title="Vien and Edit my CRM-Profile data">View and Edit CRM-Profile</a>
-                       </td>
-                  <tr/>
-                  <tr>
-                       <td> <strong>Your latest Whydah application activity:</strong> </td>
-                       <td> ${useractivities_simple!"No Whydah StatisticsService configured or StatisticsService is down. "} </td>
-                  <tr/>
-             </table>
-            <br/>
-            <br/>
-            <br/>
-
-            <h3>Your whydah session</h3>
-            <table id="profile">
-                 <tr>
-                      <td> <strong>User session security level:</strong> </td>
-                      <td> ${securitylevel!} </td>
-                 <tr/>
-                 <tr>
-                      <td> <strong>Whydah threat level:</strong> </td>
-                      <td> ${defcon!} </td>
-            </table>
-            <br/>
-            <br/>
-             <p><a href="logout" class="button">Log out</a></p>
-            <p><small>Logout affects all Whydah-connected services</small></p>
-
-            <br/>
-            <h3>Elevate your session security</h3>
-            <div id="secureproviders">
-               <img src="images/BankID.png" alt="BankID"/>
-               <img src="images/MinID.png" alt="MinID"/>
-               <img src="images/icon-multifactor-authentication.png" alt="Multi-factor Authentication"/>
-            </div>
-            <br/><br/>
-
-            <small>Whydah-SSOLoginWebApp: ${version!"<i>Unknown</i>"} </small>
-        </div>
-
     </div>
+</header>
 
-    <script>
-        var appLinks = ${appLinks!"{}"};
-        var userTokenXml = '${usertoken?replace("(\r\n)+", "",'r')}';
-        var $userToken = $( $.parseXML(userTokenXml) );
-        var apps = $userToken.find('application');
-        var roleTableContent = '';
-        $.each(apps, function(index, app){
-            var $app = $(app);
-            console.log(appLinks);
-            var a = {};
-            a.applicationName = $app.find('applicationName').text();
-            var appInfo = appLinks.filter(function(app){
-                if(a.applicationName === app.name){
+<main class="portal">
+  <section data-panel="apps">
+    <h1 id="greeting">Welcome</h1>
+    <p class="lead">Your apps. You only see the ones you have access to.</p>
+    <div class="apps" id="apps"></div>
+    <div class="empty" id="no-apps" hidden>You don't have access to any apps yet. Ask the people who run the app you need to give your account access.</div>
+  </section>
 
-                    if(app.tags.indexOf('HIDDEN') !== -1){
-                        //if hidden, return
-                        return;
-                    }
-                    return app;
-                }
-            });
+  <section data-panel="account" hidden>
+    <section class="acct-card" aria-labelledby="me-name">
+        <div class="me-head">
+            <div class="me-avatar" id="me-avatar" aria-hidden="true"></div>
+            <div class="me-id">
+                <h1 id="me-name">${(realname!"Your account")?html}</h1>
+                <div class="me-sub" id="me-sub"></div>
+            </div>
+        </div>
+        <dl class="details" id="profile"></dl>
+    </section>
 
-            if( appInfo[0].applicationUrl && appInfo[0].applicationUrl !== "null" ){
-                a.applicationName = '<a href="'+appInfo[0].applicationUrl+'"target="_blank">'+a.applicationName+'</a>';
+    <section class="acct-card" aria-labelledby="session-title">
+        <h2 id="session-title">This session</h2>
+        <p>Signing out ends your session in every app that uses this sign-in.</p>
+        <dl class="details" id="session"></dl>
+        <div class="acct-actions">
+            <a class="btn btn-ghost" href="resetpassword">Reset password</a>
+            <a class="btn btn-ghost" href="logout">Sign out everywhere</a>
+        </div>
+    </section>
+  </section>
+</main>
+<footer class="page-foot">Whydah SSO<#if version?? && version?has_content> · ${version?html}</#if></footer>
+
+<script type="application/json" id="app-links">${(appLinks!"[]")?replace("</", "<\\/")}</script>
+<script>
+(function () {
+    var tokenXml = '${(usertoken!"")?js_string}';
+    var appAdmin = '${(appAdminUrl!"")?js_string}';
+    var session = { level: '${(securitylevel!"")?js_string}', defcon: '${(defcon!"")?js_string}' };
+    var links = [];
+    try { links = JSON.parse(document.getElementById('app-links').textContent || '[]'); } catch (e) { links = []; }
+    if (!Array.isArray(links)) links = [];
+    var doc = tokenXml ? new DOMParser().parseFromString(tokenXml, 'application/xml') : null;
+    var root = doc && doc.documentElement && doc.documentElement.nodeName !== 'parsererror' ? doc.documentElement : null;
+    function text(el, tag) { var n = el && el.getElementsByTagName(tag)[0]; return n ? n.textContent.trim() : ''; }
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+    // ---------- who ----------
+    var first = text(root, 'firstname'), last = text(root, 'lastname'), username = text(root, 'username'), email = text(root, 'email');
+    var full = (first + ' ' + last).trim();
+    if (first) document.getElementById('greeting').textContent = 'Welcome, ' + first;
+    if (full) { document.getElementById('who-name').textContent = full; document.getElementById('me-name').textContent = full; }
+    document.getElementById('me-sub').textContent = [username, email].filter(Boolean).join(' · ');
+    var initials = ((first.charAt(0) || '') + (last.charAt(0) || '')) || username.charAt(0) || '?';
+    document.getElementById('me-avatar').textContent = initials.toUpperCase();
+
+    function rows(dl, list) {
+        list.forEach(function (p) {
+            if (!p[1] || p[1] === '0' && !p[3]) return;
+            var dd = el('dd'), v = el('span', p[2] ? 'ref' : null, p[1]); dd.appendChild(v);
+            if (p[2]) {
+                var cp = el('button', 'copy', 'Copy'); cp.type = 'button'; cp.setAttribute('aria-label', 'Copy ' + p[0].toLowerCase());
+                cp.addEventListener('click', function () {
+                    var shown = function (t) { cp.textContent = t; setTimeout(function () { cp.textContent = 'Copy'; }, 1500); };
+                    if (navigator.clipboard) navigator.clipboard.writeText(p[1]).then(function () { shown('Copied'); }, function () { shown('Select it'); });
+                    else shown('Select it');
+                });
+                dd.appendChild(cp);
             }
-
-
-            a.organizationName = $app.find('organizationName').text();
-            a.roleName = $app.find('role').attr('name');
-            a.roleValue = $app.find('role').attr('value');
-
-            roleTableContent += '<tr><td data-th="Application">'+ a.applicationName
-                    +'</td><td data-th="Organization">'+a.organizationName
-                    +'</td><td data-th="Role">'+a.roleName
-                    +'</td><td data-th="Value">'+a.roleValue+'</td></tr>';
+            dl.appendChild(el('dt', null, p[0])); dl.appendChild(dd);
         });
-        roleTableContent = roleTableContent || '<tr><td colspan="4">No roles found.</td></tr>';
-        $('#roles tbody').html(roleTableContent);
-    </script>
+        dl.hidden = !dl.children.length;
+    }
+    rows(document.getElementById('profile'), [
+        ['Email', email],
+        ['Phone', text(root, 'cellphone')],
+        ['Person reference', text(root, 'personRef') || text(root, 'personref'), true]
+    ]);
+    rows(document.getElementById('session'), [
+        ['Security level', session.level || text(root, 'securitylevel'), false, true],
+        ['Threat level', session.defcon || text(root, 'DEFCON')]
+    ]);
 
+    // ---------- apps: the person's role entries, grouped by application id ----------
+    var byApp = {}, order = [], superadmin = false;
+    if (root) Array.prototype.forEach.call(root.getElementsByTagName('application'), function (a) {
+        var id = a.getAttribute('ID') || text(a, 'applicationId');
+        if (!id) return;
+        var e = byApp[id];
+        if (!e) { e = byApp[id] = { id: id, name: text(a, 'applicationName'), roles: [], orgs: [] }; order.push(id); }
+        var org = text(a, 'organizationName');
+        if (org && org !== 'Whydah' && e.orgs.indexOf(org) === -1) e.orgs.push(org);   // the default organisation says nothing
+        Array.prototype.forEach.call(a.getElementsByTagName('role'), function (r) {
+            var n = (r.getAttribute('name') || '').trim(), v = (r.getAttribute('value') || '').trim();
+            if (!n) return;
+            if (n === 'UserAdmin') { e.admin = true; return; }   // admin of the app's people, shown as the Manage people link
+            if (id === '2219' && n === 'WhydahUserAdmin') superadmin = true;
+            var label = (!v || /^(true|1|yes)$/i.test(v) || v === n) ? n : n + ': ' + v;
+            if (e.roles.indexOf(label) === -1) e.roles.push(label);
+        });
+    });
+    function linkFor(id, name) {
+        for (var i = 0; i < links.length; i++) { var l = links[i]; if (String(l.id) === String(id) || (name && l.name === name)) return l; }
+        return null;
+    }
+    function safeUrl(u) { return /^https?:\/\/[^\s"'<>]+$/i.test(u || '') ? u : null; }
+
+    var grid = document.getElementById('apps'), shown = 0;
+    order.forEach(function (id) {
+        var e = byApp[id], l = linkFor(id, e.name);
+        if (l && l.tags && String(l.tags).indexOf('HIDDEN') !== -1) return;
+        var name = e.name || (l && l.name) || ('App ' + id), url = safeUrl(l && l.applicationUrl);
+        var card = el('div', 'app-card' + (url ? ' linked' : ''));
+        if (url) {
+            var main = el('a', 'app-main'); main.href = url; main.target = '_blank'; main.rel = 'noopener';
+            main.setAttribute('aria-label', 'Open ' + name + ' (opens in a new tab)');
+            card.appendChild(main);
+        }
+        card.appendChild(el('div', 'app-icon', name.replace(/^Whydah-/, '').charAt(0).toUpperCase() || '?'));
+        card.appendChild(el('div', 'app-name', name));
+        if (url) card.appendChild(el('div', 'app-host', url.replace(/^https?:\/\//, '').replace(/\/$/, '')));
+        var chips = el('div', 'chips');
+        e.roles.forEach(function (r) { chips.appendChild(el('span', 'chip', r)); });
+        e.orgs.forEach(function (o) { chips.appendChild(el('span', 'chip org', o)); });
+        if (chips.children.length) card.appendChild(chips);
+        var foot = el('div', 'app-foot');
+        if (appAdmin && (e.admin || superadmin)) {
+            var m = el('a', 'app-manage', 'Manage people');
+            m.href = appAdmin.replace(/\/?$/, '/') + '?app=' + encodeURIComponent(id);
+            m.setAttribute('aria-label', 'Manage the people of ' + name);
+            foot.appendChild(m);
+        }
+        foot.appendChild(el('div', url ? 'app-open' : 'app-open none', url ? 'Open ↗' : 'No web address'));
+        card.appendChild(foot);
+        grid.appendChild(card); shown++;
+    });
+    if (!shown) { grid.hidden = true; document.getElementById('no-apps').hidden = false; }
+
+    // ---------- views ----------
+    var panels = document.querySelectorAll('[data-panel]'), items = document.querySelectorAll('.nav-item');
+    function show() {
+        var v = (location.hash || '#apps').slice(1);
+        if (v !== 'apps' && v !== 'account') v = 'apps';
+        Array.prototype.forEach.call(panels, function (p) { p.hidden = p.getAttribute('data-panel') !== v; });
+        Array.prototype.forEach.call(items, function (a) {
+            var on = a.getAttribute('data-view') === v;
+            a.classList.toggle('active', on);
+            if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+        });
+    }
+    window.addEventListener('hashchange', show);
+    show();
+})();
+</script>
 </body>
 </html>
