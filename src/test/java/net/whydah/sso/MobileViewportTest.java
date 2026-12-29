@@ -27,7 +27,9 @@ public class MobileViewportTest {
                     .filter(p -> !NOT_PAGES.contains(p.getFileName().toString()))
                     .filter(p -> {
                         try {
-                            return !Files.readString(p, StandardCharsets.UTF_8).contains("width=device-width");
+                            String t = Files.readString(p, StandardCharsets.UTF_8);
+                            // pages built on the shared layout get it from _signin.ftl
+                            return !t.contains("width=device-width") && !t.contains("<@si.page");
                         } catch (IOException e) {
                             return true;
                         }
