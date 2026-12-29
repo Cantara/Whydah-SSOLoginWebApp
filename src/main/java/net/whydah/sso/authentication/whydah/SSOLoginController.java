@@ -93,11 +93,14 @@ public class SSOLoginController {
 						log.info("login - Redirecting to {}", redirectURI);
 						return "action";
 					} else {
-						log.info("login - created new userticket={} for usertokenid={}", userTicket, userTokenId);
+						// A fresh one-time ticket for the hand-over. The incoming "userticket" parameter is either
+						// absent (null: the app would be sent userticket=null and loop back here) or already used.
+						String handoverTicket = UUID.randomUUID().toString();
+						log.info("login - creating a new userticket for usertokenid={}", userTokenId);
 
-						if (SessionDao.instance.getServiceClient().createTicketForUserTokenID(userTicket, userTokenId)) {
-							redirectURI = prependTicketToRedirectURI(redirectURI, userTicket);
-							log.debug("Created a new user ticket [userTicket={}, userTokenId={}]", userTicket, userTokenId);
+						if (SessionDao.instance.getServiceClient().createTicketForUserTokenID(handoverTicket, userTokenId)) {
+							redirectURI = prependTicketToRedirectURI(redirectURI, handoverTicket);
+							log.debug("Created a new user ticket [userTokenId={}]", userTokenId);
 						} else {
 							log.warn("Can not create ticket [userTokenId={}]", userTokenId);
 						}
