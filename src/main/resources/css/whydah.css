@@ -74,16 +74,20 @@ h4 { margin-top: 1em; }
 }
 
 @media only screen and (max-width: 768px) {
-  .wide-box, .login-box {
-    
-    box-sizing: content-box;
-   
+  /* On a phone the card takes the full width inside the page's own margin, so it never runs off
+     the screen (62% + padding with a 300px minimum did, on every page). */
+  #page-content {
+    padding: 1em max(16px, env(safe-area-inset-right, 0px)) 1em max(16px, env(safe-area-inset-left, 0px));
   }
-
-.login-box {
-    width: 62%;
-}
-
+  .wide-box, .login-box {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 1.5em 1.25em;
+  }
+  input, select, textarea {
+    max-width: 100%;
+  }
 }
 
 #logo img {

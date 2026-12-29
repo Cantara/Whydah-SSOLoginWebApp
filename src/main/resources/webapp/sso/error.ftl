@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="detectify-verification" content="3696809a6c4e05d6f4385ce717fea51c"/>
     <meta http-equiv="x-content-type-options" content="nosniff">
     <meta http-equiv="x-xss-protection" content="1; mode=block">

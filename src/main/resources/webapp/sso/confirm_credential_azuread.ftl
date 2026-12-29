@@ -4,7 +4,7 @@
     <title>SSO Login</title>
     <link rel="stylesheet" href="/sso/css/whydah.css" TYPE="text/css"/>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=320, initial-scale=1, maximum-scale=1"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
 </head>
 <body>
 <div id="page-content">
