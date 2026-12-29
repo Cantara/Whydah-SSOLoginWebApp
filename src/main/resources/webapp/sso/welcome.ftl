@@ -125,7 +125,9 @@
         if (org && org !== 'Whydah' && e.orgs.indexOf(org) === -1) e.orgs.push(org);   // the default organisation says nothing
         Array.prototype.forEach.call(a.getElementsByTagName('role'), function (r) {
             var n = (r.getAttribute('name') || '').trim(), v = (r.getAttribute('value') || '').trim();
-            if (!n || n === 'PW_SET') return;   // PW_SET: Whydah's internal "password has been set" marker, not access
+            // Internal markers, not access: PW_SET ("password has been set", from UAS) and
+            // OpenIDConnect (the scopes the person accepted for an OAuth2 client, stored by OAuth2Service).
+            if (!n || n === 'PW_SET' || n === 'OpenIDConnect') return;
             if (n === 'UserAdmin') { e.admin = true; return; }   // admin of the app's people, shown as the Manage people link
             if (id === '2219' && n === 'WhydahUserAdmin') superadmin = true;
             var label = (!v || /^(true|1|yes)$/i.test(v) || v === n) ? n : n + ': ' + v;
