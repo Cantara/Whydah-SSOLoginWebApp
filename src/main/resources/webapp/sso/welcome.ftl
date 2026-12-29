@@ -125,7 +125,7 @@
         if (org && org !== 'Whydah' && e.orgs.indexOf(org) === -1) e.orgs.push(org);   // the default organisation says nothing
         Array.prototype.forEach.call(a.getElementsByTagName('role'), function (r) {
             var n = (r.getAttribute('name') || '').trim(), v = (r.getAttribute('value') || '').trim();
-            if (!n) return;
+            if (!n || n === 'PW_SET') return;   // PW_SET: Whydah's internal "password has been set" marker, not access
             if (n === 'UserAdmin') { e.admin = true; return; }   // admin of the app's people, shown as the Manage people link
             if (id === '2219' && n === 'WhydahUserAdmin') superadmin = true;
             var label = (!v || /^(true|1|yes)$/i.test(v) || v === n) ? n : n + ': ' + v;
@@ -141,6 +141,7 @@
     var grid = document.getElementById('apps'), shown = 0;
     order.forEach(function (id) {
         var e = byApp[id], l = linkFor(id, e.name);
+        if (!e.roles.length && !e.admin && !superadmin) return;   // only internal markers on this app
         if (l && l.tags && String(l.tags).indexOf('HIDDEN') !== -1) return;
         var name = e.name || (l && l.name) || ('App ' + id), url = safeUrl(l && l.applicationUrl);
         var card = el('div', 'app-card' + (url ? ' linked' : ''));
