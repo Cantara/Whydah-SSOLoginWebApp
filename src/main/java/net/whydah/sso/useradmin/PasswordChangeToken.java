@@ -9,14 +9,26 @@ public class PasswordChangeToken {
 
     public PasswordChangeToken(String token) {
         this.token = token;
-        String decoded = Base64.base64Decode(token);
-        String[] elements = decoded.split(":");
-        user = elements[0];
-        timeout = Long.parseLong(elements[1]);
+        // A link that was cut short, mistyped or made up must read as "not valid", not crash the page.
+        String u = "";
+        long t = 0;
+        try {
+            String decoded = token == null || token.isEmpty() ? "" : Base64.base64Decode(token);
+            String[] elements = decoded.split(":");
+            if (elements.length >= 2 && !elements[0].isEmpty()) {
+                t = Long.parseLong(elements[1].trim());
+                u = elements[0];
+            }
+        } catch (RuntimeException e) {
+            u = "";
+            t = 0;
+        }
+        user = u;
+        timeout = t;
     }
 
     public boolean isValid() {
-        return timeout > System.currentTimeMillis();
+        return !user.isEmpty() && timeout > System.currentTimeMillis();
     }
 
     public String getUser() {

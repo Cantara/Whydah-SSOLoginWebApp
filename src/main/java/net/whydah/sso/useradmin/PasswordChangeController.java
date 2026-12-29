@@ -103,7 +103,7 @@ public class PasswordChangeController {
 		SessionDao.instance.addModel_CSRFtoken(model);
 		SessionDao.instance.setCSP(response);
 
-		String redirectURI = SessionDao.instance.getRedirectURIForNewUser(passwordChangeToken.getUser());
+		String redirectURI = passwordChangeToken.getUser().isEmpty() ? null : SessionDao.instance.getRedirectURIForNewUser(passwordChangeToken.getUser());
 		if(redirectURI!=null) {
 			model.addAttribute(ConstantValue.REDIRECT_URI, redirectURI);
 		}
@@ -146,6 +146,9 @@ public class PasswordChangeController {
 		
 		
 		PasswordChangeToken passwordChangeToken = getTokenFromPath(request);
+		if (!passwordChangeToken.isValid()) {
+			return "changepasswordtokentimedout";
+		}
 		model.addAttribute("username", passwordChangeToken.getUser());
 		
 		String newpassword = request.getParameter("newpassword");

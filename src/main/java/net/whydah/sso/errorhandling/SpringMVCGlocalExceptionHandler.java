@@ -9,7 +9,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import jakarta.servlet.http.HttpServletRequest;
+import net.whydah.sso.dao.SessionDao;
 
 
 @ControllerAdvice
@@ -21,9 +27,38 @@ public class SpringMVCGlocalExceptionHandler {
 		return new ResponseEntity<String>(ExceptionConfig.handleSecurity(new ErrorMessage(ex)).toString(), ex.getStatus());
 	}
 
-	@ExceptionHandler(NoHandlerFoundException.class)
-	public ResponseEntity handle(NoHandlerFoundException ex){
-		return new ResponseEntity<String>(ExceptionConfig.handleSecurity(new ErrorMessage(ex)).toString(), HttpStatus.NOT_FOUND);
+	@ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
+	public Object handleNotFound(Exception ex, HttpServletRequest request){
+		if (wantsHtml(request)) {
+			// A person who mistyped an address gets a page, not server internals.
+			ModelAndView mv = new ModelAndView("notfound");
+			mv.setStatus(HttpStatus.NOT_FOUND);
+			try {
+				ExtendedModelMap m = new ExtendedModelMap();
+				SessionDao.instance.addModel_LOGO_URL(m);
+				mv.addAllObjects(m);
+			} catch (RuntimeException | Error ignored) {
+				// the page has its own fallback logo
+			}
+			return mv;
+		}
+		ErrorMessage em;
+		if (ex instanceof NoHandlerFoundException n) {
+			em = new ErrorMessage(n);
+		} else {
+			em = new ErrorMessage();
+			em.setStatus(HttpStatus.NOT_FOUND.value());
+			em.setCode(HttpStatus.NOT_FOUND.value());
+			em.setMessage("Not found");
+			em.setLink("");
+			em.setDeveloperMessage("");
+		}
+		return new ResponseEntity<String>(ExceptionConfig.handleSecurity(em).toString(), HttpStatus.NOT_FOUND);
+	}
+
+	static boolean wantsHtml(HttpServletRequest request) {
+		String accept = request == null ? null : request.getHeader("Accept");
+		return accept != null && accept.contains("text/html");
 	}
 
 	@ExceptionHandler(Throwable.class)
