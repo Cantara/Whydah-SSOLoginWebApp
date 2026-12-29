@@ -319,3 +319,11 @@ td:before {
       font-family: 'Roboto', sans-serif;
     }
 
+
+/* show-password eye (js/show-password.js) */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { padding-right: 2.75em; }
+.pw-toggle { position: absolute; top: 50%; right: .35em; transform: translateY(-50%); display: flex; align-items: center; justify-content: center;
+  width: 2.2em; height: 2.2em; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5f6b7a; cursor: pointer; }
+.pw-toggle:hover { color: #1f2933; }
+.pw-toggle:focus-visible { outline: 2px solid #2d7bb2; outline-offset: 1px; }

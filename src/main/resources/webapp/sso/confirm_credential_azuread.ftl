@@ -57,5 +57,6 @@
     }
 
 </script>
+<script src="js/show-password.js?v=1"></script>
 </body>
 </html>
