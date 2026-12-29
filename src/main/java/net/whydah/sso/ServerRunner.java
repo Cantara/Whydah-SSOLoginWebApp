@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.Properties;
 
 import org.eclipse.jetty.ee10.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee10.servlet.ErrorHandler;
 import org.eclipse.jetty.ee10.servlet.ServletHolder;
 import org.eclipse.jetty.ee10.servlet.SessionHandler;
 import org.eclipse.jetty.server.Connector;
@@ -90,6 +91,7 @@ public class ServerRunner {
 	private Connector getSSLConnector() {
 		HttpConfiguration https = new HttpConfiguration();
 		https.addCustomizer(new SecureRequestCustomizer());
+		https.setSendServerVersion(false);
 		SslContextFactory.Server sslContextFactory = new SslContextFactory.Server();  // Updated this line
 		sslContextFactory.setKeyStorePath(ServerRunner.class.getResource("/keystore.jks").toExternalForm());
 		sslContextFactory.setKeyStorePassword("123456");
@@ -110,7 +112,9 @@ public class ServerRunner {
 	public ServerRunner(int port) throws IOException {
 		PORT_NO = port;
 		server=new Server();
-		ServerConnector connector = new ServerConnector(server);
+		HttpConfiguration http = new HttpConfiguration();
+		http.setSendServerVersion(false);   // don't tell every visitor which Jetty version runs here
+		ServerConnector connector = new ServerConnector(server, new HttpConnectionFactory(http));
 		connector.setPort(port);
 		if(ApplicationMode.getApplicationMode().equals(ApplicationMode.TEST_L)) {
 			server.setConnectors(new Connector[] {connector, getSSLConnector()});
@@ -134,11 +138,26 @@ public class ServerRunner {
 		dispatcherServlet.setContextConfigLocation("classpath:webapp/sso/mvc-config.xml");
 		ServletHolder servletHolder = new ServletHolder(dispatcherServlet);
 		context.addServlet(servletHolder, "/*");
+
+		// Last line of defence: if an error ever gets past Spring, Jetty must not print stack traces,
+		// causes, servlet names or its own version to the browser.
+		ErrorHandler errorHandler = new ErrorHandler();
+		errorHandler.setShowStacks(false);
+		errorHandler.setShowCauses(false);
+		errorHandler.setShowMessageInTitle(false);
+		errorHandler.setShowOrigin(false);
+		context.setErrorHandler(errorHandler);
+		server.setErrorHandler(errorHandler);
 	}
 
 	public void start() throws Exception {
 		server.start();
 	}
+	/** The port actually listened on (useful when started with port 0). */
+	public int getLocalPort() {
+		return ((ServerConnector) server.getConnectors()[0]).getLocalPort();
+	}
+
 	public void stop() throws Exception {
 		server.stop();
 	}
