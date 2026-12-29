@@ -136,6 +136,8 @@ public class SSOLoginController {
 
 			//ModelHelper.setEnabledLoginTypes(model);
 			SessionDao.instance.addModel_LoginTypes(model);
+			String appName = SessionDao.instance.getApplicationNameFor(redirectURI);
+			if (appName != null) model.addAttribute("appName", appName);
 			//model.addAttribute(SessionHelper.CSRFtoken, SessionHelper.getCSRFtoken());
 			SessionDao.instance.addModel_CSRFtoken(model);
 		} catch(Exception ex) {

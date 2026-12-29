@@ -63,6 +63,8 @@ public class NewUserController {
 
 		String redirectURI = SessionDao.instance.getFromRequest_RedirectURI(request);
 		model.addAttribute(ConstantValue.REDIRECT_URI, redirectURI);
+		String appName = SessionDao.instance.getApplicationNameFor(redirectURI);
+		if (appName != null) model.addAttribute("appName", appName);
 
 		String username = request.getParameter("username");
 		String email = request.getParameter("useremail");

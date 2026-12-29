@@ -515,6 +515,16 @@ public enum SessionDao {
 
 	
 
+	/** Display name of the app a sign-in returns to, or null. Never throws: it only labels the page. */
+	public String getApplicationNameFor(String redirectURI) {
+		try {
+			return AppNames.nameFor(serviceClient.getApplicationList(), redirectURI);
+		} catch (RuntimeException e) {
+			log.debug("no app name for redirectURI", e);
+			return null;
+		}
+	}
+
 	public String getApplicationID(String redirectURI) {
 		if (redirectURI == null || redirectURI.length() < 10) {
 			return null;
