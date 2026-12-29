@@ -20,6 +20,14 @@ import net.whydah.sso.ddd.model.user.UserTokenId;
 
 public class CookieManager {
     public static String USER_TOKEN_REFERENCE_NAME = "whydahusertoken_sso";
+    /**
+     * Set when the person ticked "Keep me signed in" (or signed in with a provider button, which has no box and
+     * always kept people signed in). Without it the sign-in cookie is a browser-session cookie: it is gone when the
+     * browser is closed. Holds no secret, only "1"; it lives exactly as long as the sign-in cookie.
+     */
+    public static final String REMEMBER_ME_COOKIE_NAME = "whydah_sso_remember";
+    /** The checkbox on the sign-in form: a hidden "0" plus the box's "1" when ticked. */
+    public static final String REMEMBER_ME_PARAMETER = "user_session[remember_me]";
     private static final Logger log = LoggerFactory.getLogger(CookieManager.class);
     private static final int DEFAULT_COOKIE_MAX_AGE = 365 * 24 * 60 * 60;
 
@@ -72,23 +80,64 @@ public class CookieManager {
     }
 
 
+    /** A new sign-in that keeps the person signed in after the browser closes (provider buttons: no box to tick). */
     public static void createAndSetUserTokenCookie(String userTokenId, Integer tokenRemainingLifetimeSeconds, HttpServletRequest request, HttpServletResponse response) {
-        Cookie cookie = new Cookie(USER_TOKEN_REFERENCE_NAME, userTokenId);
-        cookie.setValue(userTokenId);
+        createAndSetUserTokenCookie(userTokenId, tokenRemainingLifetimeSeconds, true, request, response);
+    }
 
+    /**
+     * A new sign-in. remember=true: the cookie survives closing the browser, until the token expires.
+     * remember=false: a browser-session cookie, and any earlier "keep me signed in" choice is cleared.
+     */
+    public static void createAndSetUserTokenCookie(String userTokenId, Integer tokenRemainingLifetimeSeconds, boolean remember, HttpServletRequest request, HttpServletResponse response) {
         if (tokenRemainingLifetimeSeconds == null) {
             tokenRemainingLifetimeSeconds = DEFAULT_COOKIE_MAX_AGE;
         }
-
-        addCookie(cookie.getValue(), tokenRemainingLifetimeSeconds, request, response);
+        addCookie(userTokenId, tokenRemainingLifetimeSeconds, remember, request, response);
+        if (UserTokenId.isValid(userTokenId)) {
+            setRememberMeCookie(remember, tokenRemainingLifetimeSeconds, response);
+        }
     }
 
+    /** Refreshes the cookie of someone already signed in, keeping the choice they made when they signed in. */
     public static void updateUserTokenCookie(String userTokenId, Integer tokenRemainingLifetimeSeconds, HttpServletRequest request, HttpServletResponse response) {
-        Cookie cookie = getUserTokenCookie(request);
-        if(cookie==null){
-        	cookie = new Cookie(USER_TOKEN_REFERENCE_NAME, userTokenId);
+        if (tokenRemainingLifetimeSeconds == null) {
+            tokenRemainingLifetimeSeconds = DEFAULT_COOKIE_MAX_AGE;
         }
-        addCookie(userTokenId, tokenRemainingLifetimeSeconds, request, response);
+        boolean remember = isRemembered(request);
+        addCookie(userTokenId, tokenRemainingLifetimeSeconds, remember, request, response);
+        if (remember && UserTokenId.isValid(userTokenId)) {
+            setRememberMeCookie(true, tokenRemainingLifetimeSeconds, response);
+        }
+    }
+
+    /** True when the sign-in form was sent with "Keep me signed in" ticked. */
+    public static boolean isRememberMeRequested(HttpServletRequest request) {
+        String[] values = request.getParameterValues(REMEMBER_ME_PARAMETER);
+        if (values == null) return false;
+        for (String v : values) {
+            if ("1".equals(v) || "on".equalsIgnoreCase(v) || "true".equalsIgnoreCase(v)) return true;
+        }
+        return false;
+    }
+
+    /** True when this browser chose "Keep me signed in" at its last sign-in. */
+    public static boolean isRemembered(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) return false;
+        for (Cookie c : cookies) {
+            if (REMEMBER_ME_COOKIE_NAME.equals(c.getName()) && "1".equals(c.getValue())) return true;
+        }
+        return false;
+    }
+
+    private static void setRememberMeCookie(boolean remember, int maxAgeSeconds, HttpServletResponse response) {
+        Cookie marker = new Cookie(REMEMBER_ME_COOKIE_NAME, remember ? "1" : "");
+        marker.setPath("/");
+        marker.setMaxAge(remember ? maxAgeSeconds : 0);
+        marker.setSecure(IS_MY_URI_SECURED);
+        marker.setHttpOnly(true);
+        response.addCookie(marker);
     }
 
 //    private static void updateCookie(Cookie cookie, String cookieValue, Integer tokenRemainingLifetimeSeconds, HttpServletRequest request, HttpServletResponse response) {
@@ -110,6 +159,7 @@ public class CookieManager {
     	cookie.setMaxAge(0);
     	cookie.setPath("/");
         response.addCookie(cookie);
+        setRememberMeCookie(false, 0, response);
     }
 
     public static String getUserTokenId(HttpServletRequest request) {
@@ -165,14 +215,15 @@ public class CookieManager {
 //        response.addCookie(cookie);
 //    }
 
-    private static void addCookie(String userTokenId, Integer tokenRemainingLifetimeSeconds, HttpServletRequest request, HttpServletResponse response) {
+    private static void addCookie(String userTokenId, Integer tokenRemainingLifetimeSeconds, boolean remember, HttpServletRequest request, HttpServletResponse response) {
         String DATE_FORMAT = "EEE, dd-MMM-yyyy hh:mm:ss z";
         DateFormat dateFormat = new SimpleDateFormat(DATE_FORMAT);
         String expiresDateString = dateFormat.format(Date.from(Instant.now().plus(tokenRemainingLifetimeSeconds, ChronoUnit.SECONDS)));
         if (UserTokenId.isValid(userTokenId)) {
             Cookie cookie = new Cookie(USER_TOKEN_REFERENCE_NAME, userTokenId);
             cookie.setPath("/");
-            cookie.setMaxAge(tokenRemainingLifetimeSeconds);
+            // no Max-Age = a browser-session cookie, gone when the browser is closed
+            cookie.setMaxAge(remember ? tokenRemainingLifetimeSeconds : -1);
             cookie.setSecure(IS_MY_URI_SECURED);
             response.addCookie(cookie);
         	/*
