@@ -1,3 +1,5 @@
+<#-- every ${...} on this page is HTML-escaped; the CRM fields are typed by the user -->
+<#escape x as x?html>
 <!DOCTYPE html>
 <html>
 <head>
@@ -139,3 +141,4 @@
 </footer>
 
 </html>
+</#escape>
