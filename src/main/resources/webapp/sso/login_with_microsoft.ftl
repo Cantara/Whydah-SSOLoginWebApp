@@ -24,7 +24,7 @@
                     <h4><label for="username">Your Microsoft email</label></h4>
                     <p>
                     <#if redirectURI??>
-		               	<input type="hidden" name="redirectURI" value="${redirectURI}"/>
+		               	<input type="hidden" name="redirectURI" value="${redirectURI?html}"/>
 		            </#if>
 		             
                     <input id="loginusername" name="loginusername" size="30" type="text" placeholder="Enter your Microsoft email"/>

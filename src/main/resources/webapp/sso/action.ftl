@@ -25,7 +25,7 @@
 <html>
 <head>
     <title>Whydah Redirection</title>
-    <meta http-equiv="refresh" content="0;url=${redirect!"/sso/welcome"}">
+    <meta http-equiv="refresh" content="0;url=${(redirect!"/sso/welcome")?html}">
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <link rel="stylesheet" href="/sso/css/whydah.css" type="text/css"/>
