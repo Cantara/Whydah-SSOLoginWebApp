@@ -78,6 +78,17 @@ public class KeepMeSignedInTest {
     }
 
     @Test
+    public void theSignInCookieIsHttpOnly() {
+        HttpServletResponse res = mock(HttpServletResponse.class);
+        CookieManager.createAndSetUserTokenCookie(tokenId, LIFETIME, false, request(null), res);
+        Cookie c = sent(res).get(CookieManager.USER_TOKEN_REFERENCE_NAME);
+        assertTrue(c.isHttpOnly());
+        HttpServletResponse cleared = mock(HttpServletResponse.class);
+        CookieManager.clearUserTokenCookies(request(null), cleared);
+        assertTrue(sent(cleared).get(CookieManager.USER_TOKEN_REFERENCE_NAME).isHttpOnly());
+    }
+
+    @Test
     public void providerSignInsKeepTheirOldBehaviour() {
         HttpServletResponse res = mock(HttpServletResponse.class);
         CookieManager.createAndSetUserTokenCookie(tokenId, LIFETIME, request(null), res);
