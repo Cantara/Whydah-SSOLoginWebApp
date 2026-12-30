@@ -178,6 +178,9 @@ public class PasskeyController {
 				return error(401, "That passkey was not accepted. Please use your password.");
 			}
 			uid = r.getUsername(); // our store's "username" is the Whydah uid
+			if (pk.removeIfUserDeleted(uid)) {
+				return error(401, "That passkey was not accepted. Please use your password.");
+			}
 			String username = pk.store.usernameFor(uid).orElse(null);
 			if (!pk.config.allows(username) || pk.isPasswordOnly(uid)) {
 				log.warn("Passkey sign-in refused for uid {} ip={}: not allowed for this account", uid, ip);
