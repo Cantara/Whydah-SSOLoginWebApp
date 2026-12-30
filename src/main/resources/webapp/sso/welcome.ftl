@@ -51,6 +51,18 @@
         <dl class="details" id="profile"></dl>
     </section>
 
+    <#if (passkeysOn!false) == true>
+    <#-- shown by passkey.js only in a browser that supports passkeys -->
+    <section class="acct-card" id="pk-card" hidden data-csrf="${(CSRFtoken!)?html}" aria-labelledby="pk-title">
+        <h2 id="pk-title">Passkeys</h2>
+        <p>Sign in with your face, fingerprint or device PIN instead of your password. The passkey stays on your phone or computer; this sign-in keeps only its public part.</p>
+        <ul class="pk-list" id="pk-list"></ul>
+        <p class="pk-none" id="pk-none">You have no passkeys yet.</p>
+        <p class="pk-msg" id="pk-msg" role="status" hidden></p>
+        <div class="acct-actions"><button class="btn btn-primary" id="pk-add" type="button" hidden>Add a passkey</button></div>
+    </section>
+    </#if>
+
     <section class="acct-card" aria-labelledby="session-title">
         <h2 id="session-title">This session</h2>
         <p>Signing out ends your session in every app that uses this sign-in.</p>
@@ -188,5 +200,6 @@
     show();
 })();
 </script>
+<script src="/sso/js/passkey.js?v=1"></script>
 </body>
 </html>

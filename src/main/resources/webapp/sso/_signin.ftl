@@ -23,6 +23,7 @@
 </main>
 <script src="/sso/js/show-password.js?v=1"></script>
 <script src="/sso/js/signin.js?v=1"></script>
+<script src="/sso/js/passkey.js?v=1"></script>
 </body>
 </html>
 </#macro>

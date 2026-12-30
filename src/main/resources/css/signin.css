@@ -142,3 +142,7 @@ body.si {
 
 .si-personas { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .si-personas form { margin: 0; }
+
+/* passkey sign-in (passkey.js) */
+.si-pk { margin-top: 12px; }
+.si-pk .si-btn svg { flex: none; }

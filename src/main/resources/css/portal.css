@@ -120,3 +120,20 @@ a { color: var(--accent); }
   .details dd { padding-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .nav-item, .app-card { transition: none; } }
+
+/* passkeys card (passkey.js) */
+.btn-primary { background: var(--brand); border: 1px solid var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-dark); }
+.btn-primary:disabled, .btn-ghost:disabled { opacity: .6; cursor: progress; }
+.pk-list { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.pk-list:empty { display: none; }
+.pk-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.pk-info { min-width: 0; }
+.pk-dev { font-weight: 500; }
+.pk-when { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+.pk-none { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }
+.pk-msg { margin: 12px 0 0; font-size: 0.9rem; color: #1d6b4f; }
+.pk-msg.bad { color: #a12a2a; }
+.acct-card .btn { min-height: 44px; }
+.pk-rm { flex: none; }
+@media (max-width: 420px) { #pk-add { width: 100%; } }
