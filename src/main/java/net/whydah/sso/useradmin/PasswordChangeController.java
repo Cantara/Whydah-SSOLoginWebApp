@@ -71,25 +71,70 @@ public class PasswordChangeController {
 		}
 		
 		String username = new UserName(request.getParameter("username")).getInput();
-		
-		if(!SessionDao.instance.checkIfUserExists(username)) {
-			model.addAttribute("error",  "\nusername: " + username + " not found");
-			return "resetpassword";
-		}
+		model.addAttribute("username", username);
 
-		WebResource uasWR = uasClient.resource(uasServiceUri).path(SessionDao.instance.getServiceClient().getMyAppTokenID() + "/auth/password/reset/username/" + username);
-		ClientResponse uasResponse = uasWR.type(MediaType.APPLICATION_JSON).post(ClientResponse.class);
-		if (uasResponse.getStatus() != ClientResponse.Status.OK.getStatusCode()) {
-			String error = uasResponse.getEntity(String.class);
-			log.error(error);
-			model.addAttribute("error", error + "\nusername:" + username);
-			return "resetpassword";
+		// Same answer whether or not the account exists, so the page cannot be used to find
+		// out who has an account. The lookup and the mail run in the background, so the answer
+		// also takes the same time either way. Misses and failures go to the log only.
+		if (RESET_LIMITER.tryAcquire(username)) {
+			RESET_SENDER.execute(() -> sendResetLink(username, redirectURI));
 		} else {
-			if (redirectURI != null && redirectURI.length() > 10) {
-				SessionDao.instance.addRedirectURIForNewUser(username, redirectURI);        	
-			}
+			log.warn("resetpassword - too many requests for one username in {} minutes, not sending another link", ResetLimiter.WINDOW_MINUTES);
 		}
 		return "resetpassworddone";
+	}
+
+	static final ResetLimiter RESET_LIMITER = new ResetLimiter();
+	private static final java.util.concurrent.ExecutorService RESET_SENDER = java.util.concurrent.Executors.newFixedThreadPool(2, r -> {
+		Thread t = new Thread(r, "resetpassword-sender");
+		t.setDaemon(true);
+		return t;
+	});
+
+	private void sendResetLink(String username, String redirectURI) {
+		try {
+			if (!SessionDao.instance.checkIfUserExists(username)) {
+				log.info("resetpassword - no such user, no link sent");
+				return;
+			}
+			WebResource uasWR = uasClient.resource(uasServiceUri).path(SessionDao.instance.getServiceClient().getMyAppTokenID() + "/auth/password/reset/username/" + username);
+			ClientResponse uasResponse = uasWR.type(MediaType.APPLICATION_JSON).post(ClientResponse.class);
+			if (uasResponse.getStatus() != ClientResponse.Status.OK.getStatusCode()) {
+				log.error("resetpassword - UAS answered {} for a reset request: {}", uasResponse.getStatus(), uasResponse.getEntity(String.class));
+				return;
+			}
+			if (redirectURI != null && redirectURI.length() > 10) {
+				SessionDao.instance.addRedirectURIForNewUser(username, redirectURI);
+			}
+		} catch (Exception e) {
+			log.error("resetpassword - could not send the reset link", e);
+		}
+	}
+
+	/** At most MAX_PER_WINDOW reset mails per username per window, so nobody can flood an inbox. */
+	static final class ResetLimiter {
+		static final int MAX_PER_WINDOW = 3;
+		static final long WINDOW_MINUTES = 15;
+		private final java.util.concurrent.ConcurrentHashMap<String, java.util.Deque<Long>> sent = new java.util.concurrent.ConcurrentHashMap<>();
+		private final java.util.function.LongSupplier clock;
+
+		ResetLimiter() { this(System::currentTimeMillis); }
+		ResetLimiter(java.util.function.LongSupplier clock) { this.clock = clock; }
+
+		boolean tryAcquire(String username) {
+			long now = clock.getAsLong();
+			long cutoff = now - WINDOW_MINUTES * 60_000L;
+			if (sent.size() > 10_000) {
+				sent.entrySet().removeIf(e -> { synchronized (e.getValue()) { return e.getValue().isEmpty() || e.getValue().peekLast() < cutoff; } });
+			}
+			java.util.Deque<Long> times = sent.computeIfAbsent(username.toLowerCase(java.util.Locale.ROOT), k -> new java.util.ArrayDeque<>());
+			synchronized (times) {
+				while (!times.isEmpty() && times.peekFirst() < cutoff) times.pollFirst();
+				if (times.size() >= MAX_PER_WINDOW) return false;
+				times.addLast(now);
+				return true;
+			}
+		}
 	}
 
 	@RequestMapping("/changepassword/*")
