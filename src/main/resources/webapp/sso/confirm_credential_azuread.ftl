@@ -1,3 +1,5 @@
+<#-- every ${...} on this page is HTML-escaped; values come from the request and the identity provider -->
+<#escape x as x?html>
 <!DOCTYPE html>
 <html>
 <head>
@@ -25,7 +27,7 @@
 
 	            <form name="existinguser_form" method="POST" class="new_user_session" accept-charset="utf-8" action="${service?switch('azuread', '/sso/aad_credential_confirm', 'google', '/sso/google_credential_confirm', 'whydah', '/sso/whydah_credential_confirm', 'oidcProviderVipps', '/sso/vipps/credential_confirm', 'oidcProviderGoogle', '/sso/google/credential_confirm', 'oidcProviderMicrosoft', '/sso/microsoft/credential_confirm' )}">
 	                <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-	                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
+	                <input name="redirectURI" type="hidden" value="${redirectURI!}">
 	                <#if whydahOauth2Provider??>
 						<input name="whydahOauth2Provider" type="hidden" value="${whydahOauth2Provider!}">
 					</#if>
@@ -37,7 +39,7 @@
 	            </form>
                 <form name="newuser_form" method="POST" class="new_user_session" accept-charset="utf-8" action="${service?switch('azuread', '/sso/aad_credential_confirm', 'google', '/sso/google_credential_confirm', 'whydah', '/sso/whydah_credential_confirm', 'oidcProviderVipps', '/sso/vipps/credential_confirm', 'oidcProviderGoogle', '/sso/google/credential_confirm', 'oidcProviderMicrosoft', '/sso/microsoft/credential_confirm' )}">
 	                <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-	                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
+	                <input name="redirectURI" type="hidden" value="${redirectURI!}">
 	                <#if whydahOauth2Provider??>
 						<input name="whydahOauth2Provider" type="hidden" value="${whydahOauth2Provider!}">
 					</#if>
@@ -60,3 +62,4 @@
 <script src="js/show-password.js?v=1"></script>
 </body>
 </html>
+</#escape>

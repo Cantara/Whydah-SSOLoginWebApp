@@ -1,3 +1,5 @@
+<#-- every ${...} on this page is HTML-escaped; values come from the request and the identity provider -->
+<#escape x as x?html>
 <!DOCTYPE html>
 <html>
 <head>
@@ -30,13 +32,13 @@
 			
             <form method="POST" class="new_user_session" action="${service?switch('azuread', '/sso/aad_basicinfo_confirm', 'google', '/sso/google_basicinfo_confirm', 'whydah', '/sso/whydah_basicinfo_confirm', 'oidcProviderVipps', '/sso/vipps/basicinfo_confirm', 'oidcProviderGoogle', '/sso/google/basicinfo_confirm', 'oidcProviderMicrosoft', '/sso/microsoft/basicinfo_confirm' )}" accept-charset="utf-8">
                 <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
+                <input name="redirectURI" type="hidden" value="${redirectURI!}">
                 <input name="username" type="hidden" value="${username!}"/>
                 <#if whydahOauth2Provider??>
                 	<input name="whydahOauth2Provider" type="hidden" value="${whydahOauth2Provider!}">
                 </#if>
                 
-				<input name="newRegister" type="hidden" value="${newRegister!false}">
+				<input name="newRegister" type="hidden" value="${newRegister!"false"}">
                 <label for="username" class="label">${username!}</label>			
                 <label for="firstName" class="label">Fornavn:</label>
                 <input id="firstName" class="input" name="firstName" size="30" type="text" placeholder="Kari" value="${firstName!}"/>
@@ -119,3 +121,4 @@ function checkSelect(checkboxElem) {
 </script> 
 </body>
 </html>
+</#escape>

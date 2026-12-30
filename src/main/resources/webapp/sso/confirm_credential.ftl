@@ -1,3 +1,5 @@
+<#-- every ${...} on this page is HTML-escaped; values come from the request and the identity provider -->
+<#escape x as x?html>
 <!DOCTYPE html>
 <html>
 <head>
@@ -25,7 +27,7 @@
 				<#assign pa = "/sso/${provider}/credential_confirm">
 	            <form name="existinguser_form" method="POST" class="new_user_session" accept-charset="utf-8" action="${pa}">
 	                <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-	                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
+	                <input name="redirectURI" type="hidden" value="${redirectURI!}">
 	                <input id="clientId" name="clientId" size="30" type="hidden" value="${clientId!}">
 					<input id="username" name="username" size="30" type="hidden" value="${username!}">
 	                <input id="password" name="password" size="30" type="password" placeholder="Password"/>
@@ -41,3 +43,4 @@
 <script src="js/show-password.js?v=1"></script>
 </body>
 </html>
+</#escape>
