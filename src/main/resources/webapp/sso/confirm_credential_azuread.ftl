@@ -25,7 +25,7 @@
 
 	            <form name="existinguser_form" method="POST" class="new_user_session" accept-charset="utf-8" action="${service?switch('azuread', '/sso/aad_credential_confirm', 'google', '/sso/google_credential_confirm', 'whydah', '/sso/whydah_credential_confirm', 'oidcProviderVipps', '/sso/vipps/credential_confirm', 'oidcProviderGoogle', '/sso/google/credential_confirm', 'oidcProviderMicrosoft', '/sso/microsoft/credential_confirm' )}">
 	                <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-	                <input name="redirectURI" type="hidden" value="${redirectURI!}">
+	                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
 	                <#if whydahOauth2Provider??>
 						<input name="whydahOauth2Provider" type="hidden" value="${whydahOauth2Provider!}">
 					</#if>
@@ -37,7 +37,7 @@
 	            </form>
                 <form name="newuser_form" method="POST" class="new_user_session" accept-charset="utf-8" action="${service?switch('azuread', '/sso/aad_credential_confirm', 'google', '/sso/google_credential_confirm', 'whydah', '/sso/whydah_credential_confirm', 'oidcProviderVipps', '/sso/vipps/credential_confirm', 'oidcProviderGoogle', '/sso/google/credential_confirm', 'oidcProviderMicrosoft', '/sso/microsoft/credential_confirm' )}">
 	                <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-	                <input name="redirectURI" type="hidden" value="${redirectURI!}">
+	                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
 	                <#if whydahOauth2Provider??>
 						<input name="whydahOauth2Provider" type="hidden" value="${whydahOauth2Provider!}">
 					</#if>

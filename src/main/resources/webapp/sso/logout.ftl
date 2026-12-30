@@ -11,7 +11,7 @@ logout
 
 <form name="releaseusertoken" action="logoutaction" method="post">
     <input TYPE="hidden" name="usertoken" value="${TokenID!}" /><br/>
-    <input type="hidden" name = "redirectURI" value = "${redirectURI!}"/>
+    <input type="hidden" name = "redirectURI" value = "${(redirectURI!)?html}"/>
     <input type="submit" />
 </form>
 

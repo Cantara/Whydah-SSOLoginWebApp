@@ -235,4 +235,20 @@ public class SignInPagesRenderTest {
                 "data-csrf=\"csrf-123\"", "/sso/js/passkey.js", "under Account");
         hasNot(offer, "http-equiv=\"refresh\"", "<script>alert(1)", "userticket=t-1");
     }
+
+    @Test
+    public void handOverPageEscapesTheRedirectInTheRefreshAndTheLink() throws Exception {
+        Map<String, Object> m = base();
+        m.put("redirect", "https://x.example/" + EVIL);
+        String h = render("action", m, "handover-hostile");
+        hasNot(h, "<script>alert(1)", "\"><script>");
+        has(h, "http-equiv=\"refresh\"", "&quot;&gt;&lt;script&gt;");
+    }
+
+    @Test
+    public void signOutFormEscapesTheReturnAddress() throws Exception {
+        Map<String, Object> m = base();
+        m.put("redirectURI", "https://x.example/" + EVIL);
+        hasNot(render("logout", m, "logout-hostile"), "<script>alert(1)");
+    }
 }

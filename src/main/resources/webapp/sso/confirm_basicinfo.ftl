@@ -31,7 +31,7 @@
 			<#assign pa = "/sso/${provider}/basicinfo_confirm">
             <form method="POST" class="new_user_session" action="${pa}" accept-charset="utf-8">
                 <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-                <input name="redirectURI" type="hidden" value="${redirectURI!}">
+                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
                 <input name="username" type="hidden" value="${username!}"/>
                      
                 <label for="username" class="label">${username!}</label>
