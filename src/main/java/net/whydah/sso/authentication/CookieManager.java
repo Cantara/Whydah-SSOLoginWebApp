@@ -158,6 +158,7 @@ public class CookieManager {
     	Cookie cookie = new Cookie(USER_TOKEN_REFERENCE_NAME, "");
     	cookie.setMaxAge(0);
     	cookie.setPath("/");
+    	cookie.setHttpOnly(true);
         response.addCookie(cookie);
         setRememberMeCookie(false, 0, response);
     }
@@ -225,6 +226,8 @@ public class CookieManager {
             // no Max-Age = a browser-session cookie, gone when the browser is closed
             cookie.setMaxAge(remember ? tokenRemainingLifetimeSeconds : -1);
             cookie.setSecure(IS_MY_URI_SECURED);
+            // no page script reads the token id, so keep it out of reach of injected scripts
+            cookie.setHttpOnly(true);
             response.addCookie(cookie);
         	/*
             StringBuilder sb = new StringBuilder(USER_TOKEN_REFERENCE_NAME);
