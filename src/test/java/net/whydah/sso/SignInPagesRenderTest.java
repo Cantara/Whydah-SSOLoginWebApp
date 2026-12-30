@@ -218,4 +218,21 @@ public class SignInPagesRenderTest {
         m.put("passkeysOn", false);
         hasNot(render("welcome", m, "welcome-no-passkeys"), "id=\"pk-card\"");
     }
+
+    @Test
+    public void actionPageOffersAPasskeyOnlyWhenAsked() throws Exception {
+        Map<String, Object> m = base();
+        m.put("redirect", "https://whydahdev.cantara.no/pqc/callback?userticket=t-1");
+        String plain = render("action", m, "action-plain");
+        has(plain, "http-equiv=\"refresh\"", "One moment");
+        hasNot(plain, "pk-offer");
+
+        m.put("passkeyOffer", true);
+        m.put("passkeyFirstName", EVIL);
+        m.put("passkeyContinue", "/sso/login?redirectURI=" + EVIL);
+        String offer = render("action", m, "action-offer");
+        has(offer, "id=\"pk-offer\"", "Sign in faster next time", "Add a passkey", "Not now",
+                "data-csrf=\"csrf-123\"", "/sso/js/passkey.js", "under Account");
+        hasNot(offer, "http-equiv=\"refresh\"", "<script>alert(1)", "userticket=t-1");
+    }
 }

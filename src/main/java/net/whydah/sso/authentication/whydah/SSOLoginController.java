@@ -288,6 +288,7 @@ public class SSOLoginController {
 			SessionDao.instance.ensureUserAdminToken();
 			
 			String redirectURI = SessionDao.instance.getFromRequest_RedirectURI(request);
+			String originalRedirectURI = redirectURI;
 			log.trace("action: redirectURI: {}", redirectURI);
 
 			SessionDao.instance.addModel_LOGO_URL(model);
@@ -377,6 +378,8 @@ public class SSOLoginController {
 			model.addAttribute(ConstantValue.REDIRECT, redirectURI);
 			model.addAttribute(ConstantValue.REDIRECT_URI, redirectURI);
 			log.info("action - Redirecting to {}", redirectURI);
+			// "Sign in faster next time?" for a person with no passkey yet; never blocks the sign-in
+			net.whydah.sso.authentication.passkey.PasskeyOffer.addIfEligible(request, model, userTokenXml, originalRedirectURI);
 			return "action";
 		} catch(Exception ex) {
 			log.error("unexpected error", ex);
