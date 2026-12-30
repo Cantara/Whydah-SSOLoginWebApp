@@ -36,7 +36,6 @@ import net.whydah.sso.extensions.crmcustomer.types.PhoneNumber;
 import net.whydah.sso.user.helpers.UserTokenXpathHelper;
 import net.whydah.sso.user.mappers.UserTokenMapper;
 import net.whydah.sso.user.types.UserToken;
-import net.whydah.sso.util.SSLTool;
 import net.whydah.sso.utils.EscapeUtils;
 
 @Controller
@@ -93,6 +92,13 @@ public class CRMCustomerController {
         log.trace("createCrmdata was called");
        
         SessionDao.instance.addModel_LOGO_URL(model);
+        // This POST changes the signed-in user's name, email and phone (also in UAS): only accept it from our own form
+        if (!SessionDao.instance.validCSRFToken(SessionDao.instance.getfromRequest_CSRFtoken(request))) {
+            log.warn("crmdata - CSRFtoken missing or incorrect, nothing changed");
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            model.addAttribute(ConstantValue.LOGIN_ERROR, "This page has expired. Reload it and try again.");
+            return getCrmdata(request, response, model);
+        }
         //create customer data from request, with reference id = usertoke.getPersonRef()
         String userTokenId = CookieManager.getUserTokenIdFromCookie(request);
         String userTokenXml = SessionDao.instance.getServiceClient().getUserTokenByUserTokenID(userTokenId);
@@ -101,6 +107,7 @@ public class CRMCustomerController {
         //sync with UserToken
         syncFromCRMServiceToUAS(userTokenXml, customer);
 		model.addAttribute(ConstantValue.USERTOKEN, trim(userTokenXml));
+        SessionDao.instance.addModel_CSRFtoken(model);
         return "editdata";
     }
 
@@ -247,12 +254,12 @@ public class CRMCustomerController {
         SessionDao.instance.addModel_LOGO_URL(model);
         String userTokenXml = SessionDao.instance.findUserTokenXMLFromSession(request, response, model);
         String personRef = UserTokenXpathHelper.getPersonref(userTokenXml);
-        SSLTool.disableCertificateValidation();
         String crmCustomerJson = SessionDao.instance.getCRMHelper().getCrmdata(userTokenXml);
         crmCustomerJson = syncFromUAStoCRMService(userTokenXml, crmCustomerJson);
         model.addAttribute(ConstantValue.PERSON_REF, personRef);
         model.addAttribute(ConstantValue.CRMCUSTOMER, crmCustomerJson);
         model.addAttribute(ConstantValue.USERTOKEN, trim(userTokenXml));
+        SessionDao.instance.addModel_CSRFtoken(model);
         return "editdata";
     }
     
