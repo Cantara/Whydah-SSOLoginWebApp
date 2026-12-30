@@ -1,3 +1,5 @@
+<#-- every ${...} on this page is HTML-escaped; values come from the request and the identity provider -->
+<#escape x as x?html>
 <!DOCTYPE html>
 <html>
 <head>
@@ -31,7 +33,7 @@
 			<#assign pa = "/sso/${provider}/basicinfo_confirm">
             <form method="POST" class="new_user_session" action="${pa}" accept-charset="utf-8">
                 <input name="CSRFtoken" type="hidden" value="${CSRFtoken!}">
-                <input name="redirectURI" type="hidden" value="${(redirectURI!)?html}">
+                <input name="redirectURI" type="hidden" value="${redirectURI!}">
                 <input name="username" type="hidden" value="${username!}"/>
                      
                 <label for="username" class="label">${username!}</label>
@@ -123,3 +125,4 @@ function checkSelect(checkboxElem) {
 </script> 
 </body>
 </html>
+</#escape>
