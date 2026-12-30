@@ -5,7 +5,12 @@
    Both stay hidden in a browser without passkey support. Every call sends the page's CSRF token; when the
    token has expired (3 minutes) a fresh one is fetched once and the call repeated. */
 (function () {
-    if (!window.PublicKeyCredential || !navigator.credentials) return;
+    // the after-sign-in offer must never strand anyone: without passkey support, go straight on
+    var offerEl = document.getElementById('pk-offer');
+    if (!window.PublicKeyCredential || !navigator.credentials) {
+        if (offerEl) location.replace(offerEl.getAttribute('data-continue') || '/sso/login');
+        return;
+    }
     var BASE = '/sso/passkey/';
 
     // ---------- base64url <-> bytes, and the JSON shapes the server speaks ----------
@@ -86,6 +91,43 @@
             }).catch(function (e) {
                 done();
                 show(err, cancelled(e) ? 'Passkey sign-in was cancelled. You can try again or use your password.' : e.message);
+            });
+        });
+    }
+
+    // ---------- after sign-in: "Sign in faster next time?" ----------
+    if (offerEl) {
+        var next = offerEl.getAttribute('data-continue') || '/sso/login', otok = { value: offerEl.getAttribute('data-csrf') },
+            oadd = document.getElementById('pk-offer-add'), olater = document.getElementById('pk-offer-later'),
+            oerr = document.getElementById('pk-offer-error'), ook = document.getElementById('pk-offer-ok');
+        function go() { location.replace(next); }
+        // only offer it on a device that can make a passkey itself (Face ID, fingerprint, Windows Hello, screen lock)
+        var can = PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable
+            ? PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() : Promise.resolve(false);
+        can.then(function (yes) { if (!yes) go(); }, go);
+        olater.addEventListener('click', function () {
+            if (olater.getAttribute('data-done') === '1') return;   // after an add or a failure it just continues
+            document.cookie = 'whydah_passkey_later=1; Max-Age=' + 30 * 24 * 3600 + '; Path=/sso; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+        });
+        oadd.addEventListener('click', function () {
+            if (oadd.getAttribute('aria-busy') === 'true') return;
+            show(oerr, ''); oadd.setAttribute('aria-busy', 'true');
+            var label = oadd.innerHTML;
+            oadd.innerHTML = '<span class="si-spin" aria-hidden="true"></span>Waiting for your device…';
+            post(otok, 'register/start').then(function (s) {
+                return navigator.credentials.create(creationOptions(s.options)).then(function (c) {
+                    return post(otok, 'register/finish', { ceremony: s.ceremony, credential: credentialJson(c) });
+                });
+            }).then(function (j) {
+                oadd.hidden = true; olater.hidden = true;
+                ook.textContent = 'Passkey added on ' + (j.device || 'this device') + '. Next time, choose \u201cSign in with a passkey\u201d. Taking you on…';
+                ook.hidden = false;
+                setTimeout(go, 1800);
+            }).catch(function (e) {
+                oadd.removeAttribute('aria-busy'); oadd.innerHTML = label;
+                olater.textContent = 'Continue'; olater.setAttribute('data-done', '1');
+                show(oerr, cancelled(e) ? 'No passkey was added. You can add one later under Account.'
+                    : e.name === 'InvalidStateError' ? 'This device already has a passkey for your account.' : e.message);
             });
         });
     }
