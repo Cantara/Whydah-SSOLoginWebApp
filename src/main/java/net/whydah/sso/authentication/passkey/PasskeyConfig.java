@@ -20,6 +20,7 @@ import java.util.Set;
  *  passkey.db.url|user|password  JDBC settings. Default: an H2 file at ./passkeys/passkeys (single server only).
  *  passkey.db.connect_timeout_seconds / passkey.db.socket_timeout_seconds  PostgreSQL only (default 3 / 5)
  *  passkey.password_only.roles comma-separated role names that may never use a passkey (default WhydahUserAdmin)
+ *  passkey.cleanup.interval_minutes  how often to remove the passkeys of users deleted in UAS (default 360, 0 = off)
  *
  * Only public keys are stored: the database holds nothing secret.
  */
@@ -38,6 +39,7 @@ public final class PasskeyConfig {
 	final int dbConnectTimeoutSeconds;
 	final int dbSocketTimeoutSeconds;
 	final Set<String> passwordOnlyRoles;
+	final long cleanupIntervalMinutes;
 
 	public PasskeyConfig(Properties p, String myUri) {
 		Properties props = p == null ? new Properties() : p;
@@ -56,6 +58,13 @@ public final class PasskeyConfig {
 		this.dbConnectTimeoutSeconds = intProp(props, "passkey.db.connect_timeout_seconds", 3);
 		this.dbSocketTimeoutSeconds = intProp(props, "passkey.db.socket_timeout_seconds", 5);
 		this.passwordOnlyRoles = csv(props.getProperty("passkey.password_only.roles", "WhydahUserAdmin"));
+		long ci;
+		try {
+			ci = Long.parseLong(props.getProperty("passkey.cleanup.interval_minutes", "360").trim());
+		} catch (NumberFormatException e) {
+			ci = 360;
+		}
+		this.cleanupIntervalMinutes = Math.max(0, ci);
 	}
 
 	public boolean isOn() {

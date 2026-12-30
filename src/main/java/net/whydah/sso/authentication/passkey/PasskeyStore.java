@@ -220,6 +220,41 @@ public class PasskeyStore implements CredentialRepository {
 		}
 	}
 
+	/** Every uid that has (or had) a passkey here. */
+	public List<String> allUids() {
+		List<String> out = new ArrayList<>();
+		try (Connection c = conn(); PreparedStatement ps = c.prepareStatement("SELECT uid FROM passkey_user ORDER BY uid");
+				ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				out.add(rs.getString(1));
+			}
+		} catch (SQLException e) {
+			throw unavailable(e);
+		}
+		return out;
+	}
+
+	/** Deletes all of a user's passkeys and their handle (for a user deleted in UAS). Returns how many passkeys went. */
+	public int removeUser(String uid) {
+		try (Connection c = conn()) {
+			c.setAutoCommit(false);
+			try (PreparedStatement p1 = c.prepareStatement("DELETE FROM passkey WHERE uid = ?");
+					PreparedStatement p2 = c.prepareStatement("DELETE FROM passkey_user WHERE uid = ?")) {
+				p1.setString(1, uid);
+				int n = p1.executeUpdate();
+				p2.setString(1, uid);
+				p2.executeUpdate();
+				c.commit();
+				return n;
+			} catch (SQLException e) {
+				c.rollback();
+				throw e;
+			}
+		} catch (SQLException e) {
+			throw unavailable(e);
+		}
+	}
+
 	public void markUsed(ByteArray credentialId, long signCount) {
 		try (Connection c = conn(); PreparedStatement ps = c.prepareStatement(
 				"UPDATE passkey SET sign_count = ?, last_used = CURRENT_TIMESTAMP WHERE credential_id = ?")) {

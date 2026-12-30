@@ -38,6 +38,7 @@ public final class Passkeys {
 	final PasskeyRateLimiter loginFailures = new PasskeyRateLimiter(10, TimeUnit.MINUTES.toMillis(10));
 	final PasskeyRateLimiter ceremonyStarts = new PasskeyRateLimiter(30, TimeUnit.MINUTES.toMillis(1));
 	private final RoleLookup roles;
+	private volatile PasskeyCleanup.UserLookup users = uid -> PasskeyCleanup.Existence.UNKNOWN;
 	private final Supplier<ConcurrentMap<String, String>> sharedMap;
 	private final ConcurrentMap<String, String> localCeremonies = new ConcurrentHashMap<>();
 	private volatile ConcurrentMap<String, String> sharedCeremonies;
@@ -66,12 +67,51 @@ public final class Passkeys {
 					}
 					PasskeyConfig c = new PasskeyConfig(p, p.getProperty("myuri"));
 					instance = new Passkeys(c, new PasskeyStore(c), SessionDao.instance::getUserRolesJsonByUid, Passkeys::hazelcastCeremonies);
+					instance.users = Passkeys::existsInUas;
+					if (c.enabled) {
+						new PasskeyCleanup(instance.store, instance.users).start(c.cleanupIntervalMinutes);
+					}
 					log.info("Passkeys: enabled={} rpId={} origins={} allowlist={} store={}", c.enabled, c.rpId, c.origins,
 							c.allowedUsers.size(), c.isEmbedded() ? "embedded" : "external");
 				}
 			}
 		}
 		return instance;
+	}
+
+	/** For tests: how this instance asks UAS whether a user still exists. */
+	void setUserLookup(PasskeyCleanup.UserLookup lookup) {
+		this.users = lookup;
+	}
+
+	/**
+	 * At passkey sign-in: if UAS says definitely that this user no longer exists, remove their passkeys now
+	 * and return true. Any other answer returns false and changes nothing. Never throws.
+	 */
+	boolean removeIfUserDeleted(String uid) {
+		try {
+			if (users.check(uid) == PasskeyCleanup.Existence.GONE) {
+				int n = store.removeUser(uid);
+				log.info("Passkey sign-in by a deleted user (uid {}): removed {} passkey(s)", uid, n);
+				return true;
+			}
+		} catch (RuntimeException e) {
+			log.warn("Deleted-user check failed for uid {}: {}", uid, e.toString());
+		}
+		return false;
+	}
+
+	/** UAS 404 with code 8005 = gone; 200 = exists; anything else = unknown. */
+	private static PasskeyCleanup.Existence existsInUas(String uid) {
+		try {
+			int[] status = new int[1];
+			String body = SessionDao.instance.getUserIdentityRaw(uid, status);
+			if (status[0] == 200) return PasskeyCleanup.Existence.EXISTS;
+			if (status[0] == 404 && body != null && body.contains("8005")) return PasskeyCleanup.Existence.GONE;
+		} catch (Exception e) {
+			log.debug("UAS user lookup failed for uid {}: {}", uid, e.toString());
+		}
+		return PasskeyCleanup.Existence.UNKNOWN;
 	}
 
 	/** Turned on and the store is not known to be down. Never throws. */

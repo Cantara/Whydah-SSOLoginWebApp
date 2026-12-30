@@ -500,6 +500,20 @@ public enum SessionDao {
 		return valid;
 	}
 
+	/** GET user/{uid} from UAS with the user-admin token; puts the HTTP status in status[0] and returns the body. */
+	public String getUserIdentityRaw(String uid, int[] status) throws Exception {
+		String url = uasServiceUri.toString().replaceAll("/+$", "") + "/" + serviceClient.getMyAppTokenID() + "/"
+				+ getUserAdminToken().getUserTokenId() + "/user/" + java.net.URLEncoder.encode(uid, java.nio.charset.StandardCharsets.UTF_8);
+		java.net.http.HttpResponse<String> r = PASSKEY_HTTP.send(java.net.http.HttpRequest.newBuilder(URI.create(url))
+				.timeout(java.time.Duration.ofSeconds(10)).header("Accept", "application/json").GET().build(),
+				java.net.http.HttpResponse.BodyHandlers.ofString());
+		status[0] = r.statusCode();
+		return r.body();
+	}
+
+	private static final java.net.http.HttpClient PASSKEY_HTTP = java.net.http.HttpClient.newBuilder()
+			.connectTimeout(java.time.Duration.ofSeconds(5)).build();
+
 	/** The user's roles as UAS JSON, looked up by uid with the user-admin token (used by passkeys to keep admins password-only). */
 	public String getUserRolesJsonByUid(String uid) throws Exception {
 		return new net.whydah.sso.commands.adminapi.user.role.CommandGetUserRoles(uasServiceUri, serviceClient.getMyAppTokenID(),
