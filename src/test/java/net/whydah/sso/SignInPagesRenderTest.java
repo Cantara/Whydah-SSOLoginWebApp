@@ -192,4 +192,30 @@ public class SignInPagesRenderTest {
         has(e, "Something went wrong", "The token service is not answering");
         hasNot(e, "<script>alert(1)", "cdn.tailwindcss.com");
     }
+
+    @Test
+    public void passkeyButtonOnlyWhenOffered() throws Exception {
+        Map<String, Object> m = base();
+        m.put("redirectURI", EVIL);
+        m.put("passkeyLogin", true);
+        String on = render("login", m, "login-passkey");
+        has(on, "id=\"pk-login\"", "Sign in with a passkey", "data-csrf=\"csrf-123\"", "/sso/js/passkey.js", "id=\"pk-error\"");
+        hasNot(on, "<script>alert(1)");
+        m.put("passkeyLogin", false);
+        hasNot(render("login", m, "login-no-passkey"), "id=\"pk-login\"");
+        m.remove("passkeyLogin");
+        hasNot(render("login", m, "login-passkey-unset"), "id=\"pk-login\"");
+    }
+
+    @Test
+    public void passkeysCardOnTheAccountPageOnlyWhenOn() throws Exception {
+        Map<String, Object> m = base();
+        m.put("realname", "Anna Test");
+        m.put("usertoken", "<usertoken><username>anna</username></usertoken>");
+        m.put("passkeysOn", true);
+        String on = render("welcome", m, "welcome-passkeys");
+        has(on, "id=\"pk-card\"", "Add a passkey", "data-csrf=\"csrf-123\"", "/sso/js/passkey.js");
+        m.put("passkeysOn", false);
+        hasNot(render("welcome", m, "welcome-no-passkeys"), "id=\"pk-card\"");
+    }
 }

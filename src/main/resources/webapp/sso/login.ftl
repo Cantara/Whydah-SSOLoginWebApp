@@ -35,6 +35,18 @@
         </form>
         </#if>
 
+        <#if (passkeyLogin!false) == true>
+        <#-- shown by passkey.js only in a browser that supports passkeys -->
+        <div class="si-pk">
+            <button class="si-btn alt" id="pk-login" type="button" hidden
+                    data-csrf="${(CSRFtoken!)?html}" data-redirect="${(redirectURI!"welcome")?html}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.7-8.7M17 6l2.5 2.5M14.5 8.5 16.5 10.5"/></svg>Sign in with a passkey</button>
+            <div class="si-alert" id="pk-error" role="alert" hidden>
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.7a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 0 0 0-16.6Zm-.9 4.5h1.8v5.2H9.1V6.2Zm0 6.6h1.8v1.8H9.1v-1.8Z"/></svg>
+                <span></span>
+            </div>
+        </div>
+        </#if>
+
         <@si.providers/>
     </section>
 

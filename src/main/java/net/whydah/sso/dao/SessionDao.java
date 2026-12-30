@@ -187,6 +187,9 @@ public enum SessionDao {
 		model.addAttribute(ConstantValue.PERSONASSHOTCUT_ENABLED, enabledLoginTypes.isPersonasShortcutEnabled());
 		//model.addAttribute(ConstantValue.GOOGLELOGIN_ENABLED, enabledLoginTypes.isGoogleLoginEnabled());
 		model.addAttribute(ConstantValue.MICROSOFTLOGIN_ENABLED, enabledLoginTypes.isMicrosoftLoginEnabled());
+		// passkeys: the sign-in button (public, no allowlist) and the "Your passkeys" card on the account page
+		model.addAttribute("passkeyLogin", net.whydah.sso.authentication.passkey.Passkeys.publicLoginOffered());
+		model.addAttribute("passkeysOn", net.whydah.sso.authentication.passkey.Passkeys.enabled());
 
 		model.addAttribute(ConstantValue.WHYDAH_LOGININTEGRATION_PROVIDERS, whydahOauthConfig.getProviderMap().values());
 
@@ -495,6 +498,12 @@ public enum SessionDao {
 			valid = true;
 		}	
 		return valid;
+	}
+
+	/** The user's roles as UAS JSON, looked up by uid with the user-admin token (used by passkeys to keep admins password-only). */
+	public String getUserRolesJsonByUid(String uid) throws Exception {
+		return new net.whydah.sso.commands.adminapi.user.role.CommandGetUserRoles(uasServiceUri, serviceClient.getMyAppTokenID(),
+				getUserAdminToken().getUserTokenId(), uid).execute();
 	}
 
 	public WhydahServiceClient getServiceClient() {
