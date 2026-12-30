@@ -163,7 +163,7 @@ public class SignInPagesRenderTest {
         hasNot(h, "onclick");
         m.put("username", "anna");
         String d = render("resetpassworddone", m, "sent");
-        has(d, "Check your email", "<strong>anna</strong>", "keeps working");
+        has(d, "Check your email", "If there is an account called <strong>anna</strong>", "keeps working");
         hasNot(d, "has been reset");
     }
 
