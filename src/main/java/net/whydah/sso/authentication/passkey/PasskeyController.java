@@ -40,7 +40,7 @@ import java.util.UUID;
  *  passkey/login/start|finish    : sign in with a passkey. On success the SSO cookie is set and the page
  *                                  reloads /login with its own redirectURI, so the normal hand-over runs unchanged.
  *  passkey/list, passkey/remove  : the signed-in user's own passkeys
- *  passkey/token (GET)           : a fresh CSRF token for a page left open past the token's 3 minutes
+ *  passkey/token (GET)           : a fresh CSRF token (bound to this browser) for a page left open past the token's lifetime
  *                                  (same-origin only: another site cannot read the answer)
  *
  * Passkeys are discoverable and require user verification (face, fingerprint or device PIN), so a passkey
