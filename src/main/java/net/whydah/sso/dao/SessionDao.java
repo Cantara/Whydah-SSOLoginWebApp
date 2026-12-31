@@ -102,7 +102,6 @@ public enum SessionDao {
 		return reportServiceHelper;
 	}
 
-	private IMap<String, String> csrftokens = HazelcastMapHelper.register("csrftokens_map");
 	private IMap<String, String> username_redirectURI = HazelcastMapHelper.register("username_redirectURI");
 	private IMap<String, Long> username_redirectURI_timeout_map = HazelcastMapHelper.register("username_redirectURI_timeout_map");
 
@@ -471,33 +470,14 @@ public enum SessionDao {
 
 	//HANDLE LOGIC FROM CONTROLLERS
 
+	/** A CSRF token bound to the browser making the current request (see net.whydah.sso.authentication.csrf). */
 	public String getCSRFtoken() {
-		String csrftoken = UUID.randomUUID().toString();
-		csrftokens.put(csrftoken, String.valueOf(System.currentTimeMillis()));
-		return csrftoken;
+		return net.whydah.sso.authentication.csrf.Csrf.issue();
 	}
 
-	private boolean isValidUUID(String s) {
-		try {
-			UUID.fromString(s);
-			return true;
-		} catch (Exception e) {
-			return false;
-		}
-	}
-
+	/** True when the token was issued to the browser making the current request and has not expired. */
 	public boolean validCSRFToken(String csrftoken) {
-		boolean valid = false;
-		if(csrftokens.containsKey(csrftoken)) {
-
-			if(isValidUUID(csrftokens.get(csrftoken)) || (System.currentTimeMillis() - Long.valueOf(csrftokens.get(csrftoken)) >= 3*60*1000)) {
-				csrftokens.remove(csrftoken);	
-				return false;				
-			}
-
-			valid = true;
-		}	
-		return valid;
+		return net.whydah.sso.authentication.csrf.Csrf.isValid(csrftoken);
 	}
 
 	/** GET user/{uid} from UAS with the user-admin token; puts the HTTP status in status[0] and returns the body. */

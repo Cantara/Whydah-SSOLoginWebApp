@@ -139,6 +139,17 @@ public class ServerRunner {
 		ServletHolder servletHolder = new ServletHolder(dispatcherServlet);
 		context.addServlet(servletHolder, "/*");
 
+		// CSRF tokens are bound to the browser through a cookie this filter sets; it also checks the token on the
+		// provider confirm pages and on sending a reset link (the other forms check it in their controllers).
+		boolean httpsSite = false;
+		try {
+			httpsSite = AppConfig.readProperties().getProperty("myuri", "").trim().toLowerCase().startsWith("https");
+		} catch (Exception e) {
+			log.warn("Could not read myuri, CSRF cookie without Secure: {}", e.toString());
+		}
+		context.addFilter(new org.eclipse.jetty.ee10.servlet.FilterHolder(new net.whydah.sso.authentication.csrf.CsrfFilter(httpsSite)),
+				"/*", java.util.EnumSet.of(jakarta.servlet.DispatcherType.REQUEST));
+
 		// Last line of defence: if an error ever gets past Spring, Jetty must not print stack traces,
 		// causes, servlet names or its own version to the browser.
 		ErrorHandler errorHandler = new ErrorHandler();
