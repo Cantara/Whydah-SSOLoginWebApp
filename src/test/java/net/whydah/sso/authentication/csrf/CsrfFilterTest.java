@@ -53,6 +53,8 @@ public class CsrfFilterTest {
 		HttpServletRequest req = (HttpServletRequest) Proxy.newProxyInstance(getClass().getClassLoader(),
 				new Class<?>[] {HttpServletRequest.class}, (p, m, a) -> switch (m.getName()) {
 					case "getMethod" -> method;
+					case "getServletPath" -> "";
+					case "getPathInfo" -> path;
 					case "getRequestURI" -> "/sso" + path;
 					case "getContextPath" -> "/sso";
 					case "getParameter" -> params.get((String) a[0]);
@@ -190,6 +192,8 @@ public class CsrfFilterTest {
 		// the controllers that check themselves (sign-in, new user, password change, CRM, passkeys) call Csrf.isValid
 		HttpServletRequest req = (HttpServletRequest) Proxy.newProxyInstance(getClass().getClassLoader(),
 				new Class<?>[] {HttpServletRequest.class}, (p, m, args) -> switch (m.getName()) {
+					case "getServletPath" -> "";
+					case "getPathInfo" -> "/action";
 					case "getRequestURI" -> "/sso/action";
 					case "getContextPath" -> "/sso";
 					case "getCookies" -> new Cookie[] {new Cookie(CsrfFilter.COOKIE_SECURE, cookieValue(a))};

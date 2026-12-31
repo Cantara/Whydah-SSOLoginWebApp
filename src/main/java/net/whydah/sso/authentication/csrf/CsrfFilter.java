@@ -92,10 +92,14 @@ public class CsrfFilter implements Filter {
 		return null;
 	}
 
+	/**
+	 * The path as the servlet container decoded and normalized it, which is what Spring routes on. The raw
+	 * request URI would let an encoded letter or a ";x" path parameter slip past the check.
+	 */
 	static String path(HttpServletRequest request) {
-		String uri = request.getRequestURI() == null ? "" : request.getRequestURI();
-		String ctx = request.getContextPath() == null ? "" : request.getContextPath();
-		return uri.startsWith(ctx) ? uri.substring(ctx.length()) : uri;
+		String servletPath = request.getServletPath() == null ? "" : request.getServletPath();
+		String pathInfo = request.getPathInfo() == null ? "" : request.getPathInfo();
+		return servletPath + pathInfo;
 	}
 
 	static boolean needsCheck(HttpServletRequest request) {

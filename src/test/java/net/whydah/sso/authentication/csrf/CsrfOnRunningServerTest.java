@@ -110,6 +110,15 @@ public class CsrfOnRunningServerTest {
 		assertNotEquals(403, post("/resetpassword", a.cookie(), "username=alice2026&CSRFtoken=" + enc(a.token())).statusCode());
 	}
 
+	/** Spring decodes the path and drops ";x" before routing, so the filter must see the same path. */
+	@Test
+	public void differentlyWrittenPathsAreCheckedToo() throws Exception {
+		for (String p : new String[] {"/resetpasswor%64", "/resetpassword;x=1", "/aad_basicinfo_confirm;x=1",
+				"/aad%5Fbasicinfo_confirm", "/google/basicinfo%5Fconfirm", "/microsoft/credential_confirm;x", "/%76ipps/credential_confirm"}) {
+			assertEquals(p, 403, post(p, null, "username=alice2026").statusCode());
+		}
+	}
+
 	@Test
 	public void confirmPageRefusesTokenFromAnotherBrowserAndAcceptsItsOwn() throws Exception {
 		Browser a = openSignInPage();
